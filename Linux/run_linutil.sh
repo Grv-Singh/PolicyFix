@@ -1,4 +1,10 @@
 #!/bin/sh -e
+#
+# Script Name: run_linutil.sh
+# Description: Downloads and runs Chris Titus Tech's Linux Utility (linutil).
+#              This utility is used for system optimization, software installation, and fixes.
+# Reference:   https://github.com/ChrisTitusTech/linutil
+#
 
 # Prevent execution if this script was only partially downloaded
 {
@@ -17,6 +23,13 @@ check() {
     unset exit_code
     unset message
 }
+
+# Check for curl
+if ! command -v curl >/dev/null 2>&1; then
+    printf '%sERROR: curl is required but not installed.%s\n' "$red" "$rc"
+    printf 'Please install curl (e.g., sudo apt install curl, sudo pacman -S curl) and try again.\n'
+    exit 1
+fi
 
 findArch() {
     case "$(uname -m)" in
@@ -37,12 +50,14 @@ findArch
 temp_file=$(mktemp)
 check $? "Creating the temporary file"
 
+echo "Downloading linutil..."
 curl -fsL "$(getUrl)" -o "$temp_file"
 check $? "Downloading linutil"
 
 chmod +x "$temp_file"
 check $? "Making linutil executable"
 
+echo "Starting linutil..."
 "$temp_file" "$@"
 check $? "Executing linutil"
 
